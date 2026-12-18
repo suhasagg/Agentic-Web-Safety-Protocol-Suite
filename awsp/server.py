@@ -13,7 +13,7 @@ from .config import load_policy, load_seed
 from .engine import Engine, parse
 from .errors import AuthenticationError
 from .storage import Store
-from .wire import MAX_BODY, encode
+from .wire import MAX_BODY, encode, sha
 
 logger = logging.getLogger("awsp")
 HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
@@ -70,6 +70,17 @@ def create_app(engine: Engine) -> Starlette:
 
 def factory() -> Starlette:
     os.umask(0o077)
-    return create_app(Engine(load_policy(os.environ["AWSP_POLICY"]),
-                             Store(os.environ["AWSP_DATABASE"]),
-                             load_seed(os.environ["AWSP_SEED"])))
+    policy = load_policy(os.environ["AWSP_POLICY"])
+    signer = load_seed(os.environ["AWSP_SEED"])
+    # The conformance vectors use public seeds. Reject them even in a renamed policy.
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    fixtures = {
+        Ed25519PrivateKey.from_private_bytes(bytes.fromhex(sha(("public AWSP test "+name).encode())))
+        .public_key().public_bytes_raw().hex()
+        for name in ("alice", "bob", "assistant", "backup", "operator", "auditor", "edge", "service")
+    }
+    configured = {k.public for p in policy.principals for k in p.keys}
+    configured.add(signer.public_key().public_bytes_raw().hex())
+    if fixtures.intersection(configured):
+        raise ValueError("public conformance keys are forbidden in the server")
+    return create_app(Engine(policy, Store(os.environ["AWSP_DATABASE"]), signer))

@@ -13,12 +13,14 @@ def issue(tx: Tx, registry: Registry, actor: Principal, kid: str, g: Grant, now:
     require(agent is not None and agent.owner == actor.id, "owner_mismatch")
     revocation.active(tx, "principal", g.agent)
     statement = trust.current(tx, registry, g.agent, g.origin, g.revision, now)
-    require(now < g.until <= min(statement.until, now + 86400), "grant_lifetime")
+    require(now < g.until <= min(statement.until, now + 86400, registry.keys[kid][1].valid_until),
+            "grant_lifetime")
     routes = [authorization.eligible(registry, r, g, statement) for r in g.routes]
     require(set(g.fields) <= {field for r in routes for field in r.fields}, "field_scope")
     require(g.currency == registry.policy.currency, "currency_mismatch")
     purchase_limits = [r.max_amount for r in routes if r.action == "purchase"]
     if purchase_limits:
+        require({"sku", "quantity"} <= set(g.fields), "missing_cart_fields")
         require(0 < g.per_order <= min(purchase_limits)
                 and g.per_order <= g.budget <= registry.policy.max_budget, "grant_limit")
     else:

@@ -153,6 +153,8 @@ def prepare(route: Route, proposal: Signed[Proposal], data: dict[str, Any],
     p = proposal.body
     if (p.route, p.origin, p.path, p.action) != (route.id, route.origin, route.path, route.action):
         raise IntegrityError("operation differs from route")
+    if type(data) is not dict:
+        raise ValueError("expected a flat data object")
     snapshot = data.copy()
     raw = payload(route, snapshot, p.payment)
     if sha(raw) != p.payload_hash:
@@ -177,10 +179,14 @@ def dispatch(client: Client, route: Route, proposal: Signed[Proposal], data: dic
     return send(delivery)
 
 
-def deliver_https(delivery: Delivery, timeout: float = 5.0) -> tuple[int, bytes]:
+def deliver_https(delivery: Delivery, timeout: float = 5.0, *,
+                  context: ssl.SSLContext | None = None) -> tuple[int, bytes]:
     """For dispatch callbacks only. Merchant must honor the idempotency key."""
+    context = context or ssl.create_default_context()
+    if not context.check_hostname or context.verify_mode != ssl.CERT_REQUIRED:
+        raise ValueError("certificate and hostname verification are required")
     connection = http.client.HTTPSConnection(urlsplit(delivery.origin).hostname, timeout=timeout,
-                                             context=ssl.create_default_context())
+                                             context=context)
     try:
         headers = {"Idempotency-Key": delivery.idempotency_key, "Accept": "application/json"}
         if delivery.body:

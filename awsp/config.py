@@ -91,6 +91,8 @@ class Policy(Model):
                 raise ValueError("read routes are bodyless")
             if r.action != "read" and r.minimum_level < 2:
                 raise ValueError("writes require trust level 2 or higher")
+            if r.action == "purchase" and not {"sku", "quantity"} <= set(r.fields):
+                raise ValueError("purchase requires SKU and quantity")
             if r.action == "purchase" and r.minimum_level != 3:
                 raise ValueError("purchase requires trust level 3")
         return self

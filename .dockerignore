@@ -7,3 +7,8 @@
 !requirements.txt
 !requirements-postgres.txt
 **/__pycache__/
+**/*.seed
+**/*.key
+**/*.pem
+**/.env*
+**/*.db*

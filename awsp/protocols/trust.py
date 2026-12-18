@@ -14,7 +14,8 @@ def publish(tx: Tx, registry: Registry, actor: Principal, kid: str, cmd: Trust, 
     require(agent is not None and agent.role == "agent", "unknown_agent")
     active(tx, "principal", cmd.agent)
     require(any(r.origin == cmd.origin for r in registry.routes.values()), "unknown_origin")
-    require(now < cmd.until <= now + 30 * 86400, "trust_lifetime")
+    require(now < cmd.until <= min(now + 30 * 86400, registry.keys[kid][1].valid_until),
+            "trust_lifetime")
     row = tx.get("SELECT revision FROM trust WHERE agent=? AND origin=?", (cmd.agent, cmd.origin))
     require(cmd.revision == (row[0] if row else 0) + 1, "trust_revision")
     tx.run("""INSERT INTO trust(agent,origin,revision,issuer,kid,policy,document) VALUES(?,?,?,?,?,?,?)
