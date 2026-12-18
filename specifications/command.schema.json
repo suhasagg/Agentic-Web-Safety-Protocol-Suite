@@ -1,0 +1,644 @@
+{
+  "$defs": {
+    "Approval": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Binding",
+          "type": "string"
+        },
+        "kind": {
+          "const": "approve",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "binding"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "enum": [
+              "email",
+              "shipping_address",
+              "display_name",
+              "sku",
+              "quantity",
+              "payment_token",
+              "password",
+              "card_number",
+              "access_token"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "title": "Fields",
+          "type": "array"
+        },
+        "signals": {
+          "items": {
+            "enum": [
+              "instruction_override",
+              "secret_request",
+              "hidden_control",
+              "unclassified"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Signals",
+          "type": "array"
+        },
+        "source": {
+          "enum": [
+            "human",
+            "schedule",
+            "web",
+            "tool",
+            "mixed"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "signals",
+        "fields"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Execute": {
+      "additionalProperties": false,
+      "properties": {
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Signed_Approval_"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "kind": {
+          "const": "execute",
+          "title": "Kind",
+          "type": "string"
+        },
+        "proposal": {
+          "$ref": "#/$defs/Signed_Proposal_"
+        }
+      },
+      "required": [
+        "kind",
+        "proposal",
+        "evidence",
+        "approval"
+      ],
+      "title": "Execute",
+      "type": "object"
+    },
+    "Grant": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Agent",
+          "type": "string"
+        },
+        "budget": {
+          "maximum": 9000000000000,
+          "minimum": 0,
+          "title": "Budget",
+          "type": "integer"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "enum": [
+              "email",
+              "shipping_address",
+              "display_name",
+              "sku",
+              "quantity",
+              "payment_token",
+              "password",
+              "card_number",
+              "access_token"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "title": "Fields",
+          "type": "array"
+        },
+        "grant_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Grant Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "grant",
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "maxLength": 261,
+          "minLength": 11,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "per_order": {
+          "maximum": 9000000000000,
+          "minimum": 0,
+          "title": "Per Order",
+          "type": "integer"
+        },
+        "purpose": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "routes": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Routes",
+          "type": "array"
+        },
+        "until": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Until",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "grant_id",
+        "agent",
+        "origin",
+        "revision",
+        "routes",
+        "fields",
+        "purpose",
+        "currency",
+        "per_order",
+        "budget",
+        "until"
+      ],
+      "title": "Grant",
+      "type": "object"
+    },
+    "Inspect": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "After",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "inspect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "after",
+        "limit"
+      ],
+      "title": "Inspect",
+      "type": "object"
+    },
+    "Payment": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "exclusiveMinimum": 0,
+          "maximum": 9000000000000,
+          "title": "Amount",
+          "type": "integer"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "order_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id",
+        "amount",
+        "currency"
+      ],
+      "title": "Payment",
+      "type": "object"
+    },
+    "Proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "read",
+            "submit",
+            "purchase"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "grant_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Grant Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "propose",
+          "title": "Kind",
+          "type": "string"
+        },
+        "operation_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "origin": {
+          "maxLength": 261,
+          "minLength": 11,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 192,
+          "pattern": "^(/[a-zA-Z0-9_-]+)+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "payload_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "payment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Payment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "purpose": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "route": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Route",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "operation_id",
+        "grant_id",
+        "route",
+        "origin",
+        "path",
+        "action",
+        "purpose",
+        "payload_hash",
+        "payment"
+      ],
+      "title": "Proposal",
+      "type": "object"
+    },
+    "Revoke": {
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Identifier",
+          "type": "string"
+        },
+        "kind": {
+          "const": "revoke",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "enum": [
+            "grant",
+            "principal",
+            "key"
+          ],
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "identifier"
+      ],
+      "title": "Revoke",
+      "type": "object"
+    },
+    "Signed_Approval_": {
+      "additionalProperties": false,
+      "properties": {
+        "aud": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Aud",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/Approval"
+        },
+        "exp": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Exp",
+          "type": "integer"
+        },
+        "iat": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Iat",
+          "type": "integer"
+        },
+        "kid": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Kid",
+          "type": "string"
+        },
+        "nonce": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Nonce",
+          "type": "string"
+        },
+        "sig": {
+          "pattern": "^[a-f0-9]{128}$",
+          "title": "Sig",
+          "type": "string"
+        },
+        "v": {
+          "const": "AWSP/1",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "v",
+        "aud",
+        "kid",
+        "iat",
+        "exp",
+        "nonce",
+        "body",
+        "sig"
+      ],
+      "title": "Signed[Approval]",
+      "type": "object"
+    },
+    "Signed_Proposal_": {
+      "additionalProperties": false,
+      "properties": {
+        "aud": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Aud",
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/Proposal"
+        },
+        "exp": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Exp",
+          "type": "integer"
+        },
+        "iat": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Iat",
+          "type": "integer"
+        },
+        "kid": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Kid",
+          "type": "string"
+        },
+        "nonce": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Nonce",
+          "type": "string"
+        },
+        "sig": {
+          "pattern": "^[a-f0-9]{128}$",
+          "title": "Sig",
+          "type": "string"
+        },
+        "v": {
+          "const": "AWSP/1",
+          "title": "V",
+          "type": "string"
+        }
+      },
+      "required": [
+        "v",
+        "aud",
+        "kid",
+        "iat",
+        "exp",
+        "nonce",
+        "body",
+        "sig"
+      ],
+      "title": "Signed[Proposal]",
+      "type": "object"
+    },
+    "Trust": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Agent",
+          "type": "string"
+        },
+        "kind": {
+          "const": "trust",
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "origin": {
+          "maxLength": 261,
+          "minLength": 11,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "rpm": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Rpm",
+          "type": "integer"
+        },
+        "until": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Until",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "agent",
+        "origin",
+        "revision",
+        "level",
+        "rpm",
+        "until"
+      ],
+      "title": "Trust",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "aud": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "title": "Aud",
+      "type": "string"
+    },
+    "body": {
+      "discriminator": {
+        "mapping": {
+          "execute": "#/$defs/Execute",
+          "grant": "#/$defs/Grant",
+          "inspect": "#/$defs/Inspect",
+          "revoke": "#/$defs/Revoke",
+          "trust": "#/$defs/Trust"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Trust"
+        },
+        {
+          "$ref": "#/$defs/Grant"
+        },
+        {
+          "$ref": "#/$defs/Execute"
+        },
+        {
+          "$ref": "#/$defs/Revoke"
+        },
+        {
+          "$ref": "#/$defs/Inspect"
+        }
+      ],
+      "title": "Body"
+    },
+    "exp": {
+      "maximum": 253402300799,
+      "minimum": 0,
+      "title": "Exp",
+      "type": "integer"
+    },
+    "iat": {
+      "maximum": 253402300799,
+      "minimum": 0,
+      "title": "Iat",
+      "type": "integer"
+    },
+    "kid": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Kid",
+      "type": "string"
+    },
+    "nonce": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Nonce",
+      "type": "string"
+    },
+    "sig": {
+      "pattern": "^[a-f0-9]{128}$",
+      "title": "Sig",
+      "type": "string"
+    },
+    "v": {
+      "const": "AWSP/1",
+      "title": "V",
+      "type": "string"
+    }
+  },
+  "required": [
+    "v",
+    "aud",
+    "kid",
+    "iat",
+    "exp",
+    "nonce",
+    "body",
+    "sig"
+  ],
+  "title": "Signed[Annotated[Union[Trust, Grant, Execute, Revoke, Inspect], FieldInfo(annotation=NoneType, required=True, discriminator='kind')]]",
+  "type": "object"
+}

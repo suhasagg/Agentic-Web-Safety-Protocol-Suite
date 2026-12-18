@@ -1,0 +1,139 @@
+{
+  "agent_rpm": 100,
+  "audience": "demo-gateway",
+  "currency": "INR",
+  "max_budget": 1000000,
+  "origin_rpm": 200,
+  "principals": [
+    {
+      "id": "alice",
+      "keys": [
+        {
+          "public": "ea67deb9ddd7105a15001dd5070ddb92702c13ad6c574bc54e1181f2f67fedbc",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": null,
+      "role": "user"
+    },
+    {
+      "id": "bob",
+      "keys": [
+        {
+          "public": "8076901f4df555f29d71aa0b9e31e89ae934b4e9b4155aa87fc463cfef836d64",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": null,
+      "role": "user"
+    },
+    {
+      "id": "assistant",
+      "keys": [
+        {
+          "public": "6999d1e3d54f7465f2b7319c04cef95f56f0a08af3f6eed04ae23149ef15222c",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": "alice",
+      "role": "agent"
+    },
+    {
+      "id": "backup",
+      "keys": [
+        {
+          "public": "96231aea0aa75ca1febb6b5ce2e182e818d75f345a45c767bd78998579ee150a",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": "alice",
+      "role": "agent"
+    },
+    {
+      "id": "operator",
+      "keys": [
+        {
+          "public": "52dddde25b7d9e78fd399d185e4f17bac63beb5d24e3c5a99a6e72a0a6f5f69b",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": null,
+      "role": "admin"
+    },
+    {
+      "id": "auditor",
+      "keys": [
+        {
+          "public": "75402b900f1c58f81ca7fb2b771b30ca819a9dd1aa87068b6f1a1e56bcb2d7cf",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": null,
+      "role": "auditor"
+    },
+    {
+      "id": "edge",
+      "keys": [
+        {
+          "public": "16ede09b7f16d65562f4b11d00e6eed1364e1cba3ed9551c205f2a52a764cbed",
+          "valid_from": 1899999940,
+          "valid_until": 1900864000
+        }
+      ],
+      "owner": null,
+      "role": "gateway"
+    }
+  ],
+  "revision": 1,
+  "routes": [
+    {
+      "action": "read",
+      "fields": [],
+      "id": "catalog",
+      "max_amount": 0,
+      "minimum_level": 1,
+      "origin": "https://merchant.example",
+      "path": "/catalog",
+      "purposes": [
+        "shopping"
+      ]
+    },
+    {
+      "action": "submit",
+      "fields": [
+        "email",
+        "display_name"
+      ],
+      "id": "notify",
+      "max_amount": 0,
+      "minimum_level": 2,
+      "origin": "https://merchant.example",
+      "path": "/notify",
+      "purposes": [
+        "shopping"
+      ]
+    },
+    {
+      "action": "purchase",
+      "fields": [
+        "sku",
+        "quantity",
+        "shipping_address"
+      ],
+      "id": "checkout",
+      "max_amount": 500000,
+      "minimum_level": 3,
+      "origin": "https://merchant.example",
+      "path": "/checkout",
+      "purposes": [
+        "shopping"
+      ]
+    }
+  ]
+}

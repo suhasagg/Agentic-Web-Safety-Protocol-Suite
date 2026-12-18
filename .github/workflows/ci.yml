@@ -1,0 +1,54 @@
+name: AWSP conformance
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: awsp_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d awsp_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-postgres.txt
+      - run: python -m pip check
+      - run: python -m tools.export_spec --check
+      - run: python -m unittest discover -v
+      - run: python -m unittest discover -v
+        env:
+          AWSP_TEST_POSTGRES: postgresql://postgres:local_ci_only@127.0.0.1:5432/awsp_test
+      - run: python -m examples.demo
+      - run: python -m tools.http_smoke
+      - run: docker build -t awsp:ci .
+  wire-clients:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test sdks/typescript/index.test.ts
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+      - run: go test -race ./...
+        working-directory: sdks/go

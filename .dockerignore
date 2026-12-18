@@ -1,5 +1,9 @@
 *
 !awsp/
 !awsp/**/*.py
+!awsp/*.py
+!awsp/protocols/
+!awsp/protocols/*.py
 !requirements.txt
+!requirements-postgres.txt
 **/__pycache__/

@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "Key": {
+      "additionalProperties": false,
+      "properties": {
+        "public": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Public",
+          "type": "string"
+        },
+        "valid_from": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Valid From",
+          "type": "integer"
+        },
+        "valid_until": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Valid Until",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "public",
+        "valid_from",
+        "valid_until"
+      ],
+      "title": "Key",
+      "type": "object"
+    },
+    "Principal": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Owner"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "agent",
+            "gateway",
+            "admin",
+            "auditor"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "owner",
+        "keys"
+      ],
+      "title": "Principal",
+      "type": "object"
+    },
+    "Route": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "read",
+            "submit",
+            "purchase"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "enum": [
+              "email",
+              "shipping_address",
+              "display_name",
+              "sku",
+              "quantity",
+              "payment_token",
+              "password",
+              "card_number",
+              "access_token"
+            ],
+            "type": "string"
+          },
+          "maxItems": 9,
+          "title": "Fields",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "max_amount": {
+          "maximum": 9000000000000,
+          "minimum": 0,
+          "title": "Max Amount",
+          "type": "integer"
+        },
+        "minimum_level": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Minimum Level",
+          "type": "integer"
+        },
+        "origin": {
+          "maxLength": 261,
+          "minLength": 11,
+          "pattern": "^https://([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+          "title": "Origin",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 192,
+          "pattern": "^(/[a-zA-Z0-9_-]+)+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "purposes": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Purposes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "path",
+        "action",
+        "purposes",
+        "fields",
+        "minimum_level",
+        "max_amount"
+      ],
+      "title": "Route",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agent_rpm": {
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Agent Rpm",
+      "type": "integer"
+    },
+    "audience": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "title": "Audience",
+      "type": "string"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "max_budget": {
+      "maximum": 9000000000000,
+      "minimum": 0,
+      "title": "Max Budget",
+      "type": "integer"
+    },
+    "origin_rpm": {
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Origin Rpm",
+      "type": "integer"
+    },
+    "principals": {
+      "items": {
+        "$ref": "#/$defs/Principal"
+      },
+      "maxItems": 10000,
+      "minItems": 1,
+      "title": "Principals",
+      "type": "array"
+    },
+    "revision": {
+      "maximum": 2147483647,
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "routes": {
+      "items": {
+        "$ref": "#/$defs/Route"
+      },
+      "maxItems": 1024,
+      "minItems": 1,
+      "title": "Routes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "audience",
+    "revision",
+    "currency",
+    "max_budget",
+    "agent_rpm",
+    "origin_rpm",
+    "principals",
+    "routes"
+  ],
+  "title": "Policy",
+  "type": "object"
+}

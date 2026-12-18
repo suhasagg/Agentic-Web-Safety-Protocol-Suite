@@ -1,0 +1,52 @@
+{
+  "now": 1900000000,
+  "policy_hash": "08e6c497391e0dcabaf1a1530714d82e49accb243449289c3834dd6280d04dc5",
+  "reply": {
+    "aud": "demo-gateway",
+    "body": {
+      "kind": "result",
+      "record": {
+        "digest": "50d487d75b27ea2bdca08f698b815cd2ee099cc931bf94a019df7fab7526c322",
+        "event": {
+          "actor_hash": "06e55b633481f7bb072957eabcf110c972e86691c3cfedabe088024bffe42f23",
+          "code": "ok",
+          "command_hash": "0e122279749b342264c6a50e50b850a6b46358424e4d011e0c7c717843810ab9",
+          "kind": "trust",
+          "outcome": "accepted",
+          "policy_hash": "08e6c497391e0dcabaf1a1530714d82e49accb243449289c3834dd6280d04dc5",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "seq": 1,
+          "timestamp": 1900000000
+        },
+        "sig": "f1550d46422e14b2b5de716402e9333db0dec5c19e97f49cfd8428c24e0c97a70e6830751c09a2233d64bb94cb5e5df8d5b069e5d3c0b2b463b39270bdc20c08"
+      },
+      "records": []
+    },
+    "exp": 1900000030,
+    "iat": 1900000000,
+    "kid": "87819c4a93c5405b44b3f6c074787a3ac0c6fb68e07faed12132a9336bf8a31d",
+    "nonce": "22222222222222222222222222222222",
+    "sig": "7533ae59625c3d09ef6d536455bd7635714f0e2ce111c06353804e280420f00e4071afa9843e026a5722228e30a0585e7eb3de509610133875b9acdf20f05b0f",
+    "v": "AWSP/1"
+  },
+  "request": {
+    "aud": "demo-gateway",
+    "body": {
+      "agent": "assistant",
+      "kind": "trust",
+      "level": 3,
+      "origin": "https://merchant.example",
+      "revision": 1,
+      "rpm": 50,
+      "until": 1900003600
+    },
+    "exp": 1900000060,
+    "iat": 1900000000,
+    "kid": "85f336c8cf5827fdac0b44ca6f2ebac01cc110eb782a5ab940d593fc04b53bf0",
+    "nonce": "11111111111111111111111111111111",
+    "sig": "132ed2f8e95f62572bfbccfc8b74fb93120a8c16827d64d405911a125b536f60a919e8573a0628eda3be4e909b914e3a4d82d3cd818799c1abf50eca8e00860c",
+    "v": "AWSP/1"
+  },
+  "request_hash": "0e122279749b342264c6a50e50b850a6b46358424e4d011e0c7c717843810ab9",
+  "server": "e30f5f596030a483177fc5bef56c3d9b0db38db58d68f1b529d09899eeef212f"
+}

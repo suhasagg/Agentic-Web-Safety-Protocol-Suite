@@ -1,0 +1,25 @@
+services:
+  decision:
+    build:
+      context: ..
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 512m
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AWSP_DATABASE: /state/awsp.db
+      AWSP_POLICY: /config/policy.json
+      AWSP_SEED: /config/service.seed
+    volumes:
+      - state:/state
+      - ../local/policy.json:/config/policy.json:ro
+      - ../local/service.seed:/config/service.seed:ro
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+volumes:
+  state:

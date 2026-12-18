@@ -1,0 +1,188 @@
+{
+  "$defs": {
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Actor Hash",
+          "type": "string"
+        },
+        "code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "command_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Command Hash",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "trust",
+            "grant",
+            "execute",
+            "revoke",
+            "inspect"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "accepted",
+            "allow",
+            "deny"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "previous": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Previous",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "timestamp": {
+          "maximum": 253402300799,
+          "minimum": 0,
+          "title": "Timestamp",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq",
+        "timestamp",
+        "actor_hash",
+        "command_hash",
+        "policy_hash",
+        "kind",
+        "outcome",
+        "code",
+        "previous"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Record": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "event": {
+          "$ref": "#/$defs/Event"
+        },
+        "sig": {
+          "pattern": "^[a-f0-9]{128}$",
+          "title": "Sig",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event",
+        "digest",
+        "sig"
+      ],
+      "title": "Record",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "result",
+          "title": "Kind",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/Record"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/Record"
+          },
+          "maxItems": 100,
+          "title": "Records",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "record",
+        "records"
+      ],
+      "title": "Result",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "aud": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "title": "Aud",
+      "type": "string"
+    },
+    "body": {
+      "$ref": "#/$defs/Result"
+    },
+    "exp": {
+      "maximum": 253402300799,
+      "minimum": 0,
+      "title": "Exp",
+      "type": "integer"
+    },
+    "iat": {
+      "maximum": 253402300799,
+      "minimum": 0,
+      "title": "Iat",
+      "type": "integer"
+    },
+    "kid": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Kid",
+      "type": "string"
+    },
+    "nonce": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Nonce",
+      "type": "string"
+    },
+    "sig": {
+      "pattern": "^[a-f0-9]{128}$",
+      "title": "Sig",
+      "type": "string"
+    },
+    "v": {
+      "const": "AWSP/1",
+      "title": "V",
+      "type": "string"
+    }
+  },
+  "required": [
+    "v",
+    "aud",
+    "kid",
+    "iat",
+    "exp",
+    "nonce",
+    "body",
+    "sig"
+  ],
+  "title": "Signed[Result]",
+  "type": "object"
+}
