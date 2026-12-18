@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+*.db*
+*.sqlite*
+*.key
+*.pem
+*.seed
+.env*
+local/
+.coverage
+htmlcov/
+node_modules/
